@@ -1,0 +1,449 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+
+  .app {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0533 0%, #0d1b4b 40%, #0a2e1a 100%);
+    padding: 1.25rem 1rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .orb1 {
+    position: absolute; width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(120,60,220,0.35) 0%, transparent 70%);
+    top: -60px; left: -60px; pointer-events: none;
+  }
+  .orb2 {
+    position: absolute; width: 180px; height: 180px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(30,180,100,0.3) 0%, transparent 70%);
+    bottom: 80px; right: -50px; pointer-events: none;
+  }
+  .orb3 {
+    position: absolute; width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(50,130,255,0.25) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none;
+  }
+
+  .header {
+    text-align: center; margin-bottom: 1.5rem; position: relative;
+  }
+  .header h1 {
+    font-size: 20px; font-weight: 500; color: #fff; letter-spacing: 0.3px;
+  }
+  .header p {
+    font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 4px;
+  }
+
+  .lang-bar {
+    display: flex; gap: 8px; justify-content: center; margin-bottom: 1.25rem; position: relative;
+  }
+  .lang-btn {
+    padding: 6px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7);
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .lang-btn.active {
+    background: rgba(120,60,220,0.6); border-color: rgba(160,100,255,0.6);
+    color: #fff; font-weight: 500;
+  }
+
+  .tab-row {
+    display: flex; gap: 0; margin-bottom: 1.25rem; position: relative;
+    background: rgba(255,255,255,0.07); border-radius: 12px; padding: 4px;
+  }
+  .tab {
+    flex: 1; padding: 9px; border-radius: 9px; border: none;
+    background: transparent; color: rgba(255,255,255,0.55); font-size: 13px;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center;
+    justify-content: center; gap: 6px;
+  }
+  .tab.active {
+    background: rgba(255,255,255,0.13); color: #fff; font-weight: 500;
+  }
+  .tab i { font-size: 16px; }
+
+  .card {
+    background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.15);
+    border-radius: 16px; padding: 1.25rem; position: relative;
+    backdrop-filter: blur(12px);
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .mic-area { text-align: center; padding: 0.5rem 0 1rem; }
+
+  .mic-btn {
+    width: 76px; height: 76px; border-radius: 50%; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 30px; transition: all 0.25s; position: relative;
+    background: linear-gradient(135deg, #7b3fe4, #3a5de0);
+    color: #fff; box-shadow: 0 0 0 0 rgba(123,63,228,0.5);
+  }
+  .mic-btn:hover { transform: scale(1.05); }
+  .mic-btn.recording {
+    background: linear-gradient(135deg, #e04040, #c0203a);
+    animation: pulse-ring 1.2s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(220,60,60,0.55); }
+    70% { box-shadow: 0 0 0 22px rgba(220,60,60,0); }
+    100% { box-shadow: 0 0 0 0 rgba(220,60,60,0); }
+  }
+
+  .mic-label {
+    font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 10px;
+  }
+  .mic-label.recording { color: #ff8080; }
+
+  .wave-bars {
+    display: flex; align-items: center; justify-content: center;
+    gap: 3px; height: 24px; margin: 8px 0;
+  }
+  .wave-bar {
+    width: 3px; border-radius: 3px; background: rgba(123,63,228,0.5);
+    height: 4px; transition: height 0.1s;
+  }
+  .wave-bars.active .wave-bar { animation: wave-anim 0.9s ease-in-out infinite; background: #a87be4; }
+  .wave-bars.active .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+  .wave-bars.active .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+  .wave-bars.active .wave-bar:nth-child(4) { animation-delay: 0.15s; }
+  @keyframes wave-anim {
+    0%, 100% { height: 4px; }
+    50% { height: 18px; }
+  }
+
+  textarea {
+    width: 100%; min-height: 110px; background: rgba(255,255,255,0.06);
+    border: 0.5px solid rgba(255,255,255,0.18); border-radius: 10px;
+    color: #fff; font-size: 15px; padding: 12px; resize: vertical;
+    line-height: 1.6; font-family: var(--font-sans); margin-top: 12px;
+  }
+  textarea::placeholder { color: rgba(255,255,255,0.3); }
+  textarea:focus { outline: none; border-color: rgba(160,100,255,0.55); }
+
+  .action-row {
+    display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+  }
+  .btn-action {
+    flex: 1; min-width: 80px; padding: 9px 10px; border-radius: 10px;
+    border: 0.5px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.85); font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.18s;
+  }
+  .btn-action:hover { background: rgba(255,255,255,0.15); }
+  .btn-action:active { transform: scale(0.97); }
+  .btn-action i { font-size: 15px; }
+  .btn-action.primary {
+    background: linear-gradient(135deg, rgba(123,63,228,0.7), rgba(58,93,224,0.7));
+    border-color: rgba(160,100,255,0.4);
+    color: #fff;
+  }
+  .btn-action.danger {
+    background: rgba(220,60,60,0.2); border-color: rgba(220,100,100,0.35); color: #ff9999;
+  }
+
+  .status-msg {
+    font-size: 12px; color: rgba(255,255,255,0.45); text-align: center;
+    margin-top: 10px; min-height: 18px; transition: color 0.2s;
+  }
+  .status-msg.success { color: #7ee8a2; }
+  .status-msg.error { color: #ff9999; }
+  .status-msg.info { color: #9fbfff; }
+
+  .tts-input-label {
+    font-size: 12px; color: rgba(255,255,255,0.45); margin-bottom: 6px;
+  }
+
+  .speed-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 12px;
+  }
+  .speed-row label { font-size: 12px; color: rgba(255,255,255,0.45); white-space: nowrap; }
+  .speed-row input[type=range] { flex: 1; }
+  .speed-val {
+    font-size: 12px; color: rgba(255,255,255,0.7); min-width: 28px; text-align: right;
+  }
+
+  .play-btn {
+    width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #1db87a, #0d8f5a);
+    color: #fff; font-size: 26px; display: inline-flex; align-items: center;
+    justify-content: center; transition: all 0.22s; margin: 0.75rem auto 0;
+    display: flex;
+  }
+  .play-btn:hover { transform: scale(1.06); }
+  .play-btn:active { transform: scale(0.96); }
+  .play-btn.speaking { background: linear-gradient(135deg, #e06020, #b84010); }
+
+  .tts-controls { text-align: center; }
+
+  .char-count {
+    font-size: 11px; color: rgba(255,255,255,0.3); text-align: right; margin-top: 4px;
+  }
+
+  .footer {
+    text-align: center; margin-top: 1.5rem; font-size: 11px; color: rgba(255,255,255,0.25);
+  }
+</style>
+
+<div class="app">
+  <div class="orb1"></div>
+  <div class="orb2"></div>
+  <div class="orb3"></div>
+
+  <div class="header">
+    <h1><i class="ti ti-wavesaw-tool" aria-hidden="true" style="font-size:18px;vertical-align:-2px;margin-right:6px;"></i>Voice & Text Studio</h1>
+    <p>Speech-to-text · Text-to-speech · বাংলা & English</p>
+  </div>
+
+  <div class="lang-bar">
+    <button class="lang-btn active" onclick="setLang('en-US', this)">🇬🇧 English</button>
+    <button class="lang-btn" onclick="setLang('bn-BD', this)">🇧🇩 বাংলা</button>
+    <button class="lang-btn" onclick="setLang('bn-IN', this)">🇮🇳 বাংলা (IN)</button>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab active" onclick="switchTab('stt', this)">
+      <i class="ti ti-microphone" aria-hidden="true"></i> Voice → Text
+    </button>
+    <button class="tab" onclick="switchTab('tts', this)">
+      <i class="ti ti-volume" aria-hidden="true"></i> Text → Voice
+    </button>
+  </div>
+
+  <div class="card">
+
+    <!-- STT Section -->
+    <div class="section active" id="sec-stt">
+      <div class="mic-area">
+        <button class="mic-btn" id="micBtn" onclick="toggleRecording()" aria-label="Start recording">
+          <i class="ti ti-microphone" id="micIcon" aria-hidden="true"></i>
+        </button>
+        <div class="wave-bars" id="waveBars">
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+        </div>
+        <div class="mic-label" id="micLabel">Tap to start recording</div>
+      </div>
+
+      <textarea id="sttOutput" placeholder="Your transcribed text will appear here…" readonly></textarea>
+      <div class="char-count" id="sttCharCount">0 characters</div>
+
+      <div class="action-row">
+        <button class="btn-action" onclick="copyText('sttOutput')">
+          <i class="ti ti-copy" aria-hidden="true"></i> Copy
+        </button>
+        <button class="btn-action primary" onclick="sendToTTS()">
+          <i class="ti ti-arrow-right" aria-hidden="true"></i> To TTS
+        </button>
+        <button class="btn-action danger" onclick="clearSTT()">
+          <i class="ti ti-trash" aria-hidden="true"></i> Clear
+        </button>
+      </div>
+      <div class="status-msg" id="sttStatus"></div>
+    </div>
+
+    <!-- TTS Section -->
+    <div class="section" id="sec-tts">
+      <p class="tts-input-label">Enter text to speak aloud:</p>
+      <textarea id="ttsInput" placeholder="Type or paste text here…" oninput="updateTTSCount()"></textarea>
+      <div class="char-count" id="ttsCharCount">0 characters</div>
+
+      <div class="speed-row">
+        <label><i class="ti ti-adjustments-horizontal" aria-hidden="true" style="font-size:14px;vertical-align:-1px;"></i> Speed</label>
+        <input type="range" min="0.5" max="2" step="0.1" value="1" id="speedSlider" oninput="document.getElementById('speedVal').textContent=parseFloat(this.value).toFixed(1)+'×'">
+        <span class="speed-val" id="speedVal">1.0×</span>
+      </div>
+
+      <div class="tts-controls">
+        <button class="play-btn" id="playBtn" onclick="toggleSpeak()" aria-label="Play speech">
+          <i class="ti ti-player-play" id="playIcon" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="action-row" style="margin-top:12px;">
+        <button class="btn-action" onclick="copyText('ttsInput')">
+          <i class="ti ti-copy" aria-hidden="true"></i> Copy
+        </button>
+        <button class="btn-action danger" onclick="document.getElementById('ttsInput').value=''; updateTTSCount();">
+          <i class="ti ti-trash" aria-hidden="true"></i> Clear
+        </button>
+      </div>
+      <div class="status-msg" id="ttsStatus"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">Works in Chrome & Edge · Requires mic permission for STT</div>
+</div>
+
+<script>
+let recognition = null;
+let isRecording = false;
+let speaking = false;
+let currentLang = 'en-US';
+
+function setLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  setStatus('sttStatus', 'Language set to ' + btn.textContent.trim(), 'info');
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sec-' + tab).classList.add('active');
+  if (isRecording) stopRecording();
+  if (speaking) stopSpeak();
+}
+
+function setStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'status-msg ' + (type || '');
+  if (type !== 'error') setTimeout(() => { if (el.textContent === msg) el.textContent = ''; el.className = 'status-msg'; }, 3000);
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  const txt = el.value.trim();
+  if (!txt) { setStatus(id === 'sttOutput' ? 'sttStatus' : 'ttsStatus', 'Nothing to copy.', 'error'); return; }
+  navigator.clipboard.writeText(txt).then(() => {
+    setStatus(id === 'sttOutput' ? 'sttStatus' : 'ttsStatus', '✓ Copied to clipboard!', 'success');
+  }).catch(() => {
+    el.select(); document.execCommand('copy');
+    setStatus(id === 'sttOutput' ? 'sttStatus' : 'ttsStatus', '✓ Copied!', 'success');
+  });
+}
+
+function clearSTT() {
+  document.getElementById('sttOutput').value = '';
+  document.getElementById('sttCharCount').textContent = '0 characters';
+  if (isRecording) stopRecording();
+}
+
+function sendToTTS() {
+  const txt = document.getElementById('sttOutput').value.trim();
+  if (!txt) { setStatus('sttStatus', 'No text to send.', 'error'); return; }
+  document.getElementById('ttsInput').value = txt;
+  updateTTSCount();
+  document.querySelectorAll('.tab')[1].click();
+  setStatus('ttsStatus', '✓ Text loaded from speech!', 'success');
+}
+
+function updateTTSCount() {
+  const v = document.getElementById('ttsInput').value;
+  document.getElementById('ttsCharCount').textContent = v.length + ' character' + (v.length !== 1 ? 's' : '');
+}
+
+function toggleRecording() {
+  if (isRecording) { stopRecording(); } else { startRecording(); }
+}
+
+function startRecording() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { setStatus('sttStatus', 'Speech recognition not supported in this browser.', 'error'); return; }
+  recognition = new SR();
+  recognition.lang = currentLang;
+  recognition.interimResults = true;
+  recognition.continuous = true;
+
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById('micBtn').classList.add('recording');
+    document.getElementById('micIcon').className = 'ti ti-player-stop';
+    document.getElementById('micLabel').textContent = 'Recording… tap to stop';
+    document.getElementById('micLabel').className = 'mic-label recording';
+    document.getElementById('waveBars').classList.add('active');
+    setStatus('sttStatus', 'Listening…', 'info');
+  };
+
+  let finalTranscript = document.getElementById('sttOutput').value;
+  recognition.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) {
+        finalTranscript += e.results[i][0].transcript + ' ';
+      } else {
+        interim += e.results[i][0].transcript;
+      }
+    }
+    document.getElementById('sttOutput').value = finalTranscript + interim;
+    const len = document.getElementById('sttOutput').value.length;
+    document.getElementById('sttCharCount').textContent = len + ' character' + (len !== 1 ? 's' : '');
+  };
+
+  recognition.onerror = (e) => {
+    const msgs = { 'not-allowed': 'Microphone access denied. Please allow mic permissions.', 'no-speech': 'No speech detected. Try again.', 'network': 'Network error. Check connection.' };
+    setStatus('sttStatus', msgs[e.error] || 'Error: ' + e.error, 'error');
+    resetMicUI();
+  };
+
+  recognition.onend = () => { resetMicUI(); };
+  recognition.start();
+}
+
+function stopRecording() {
+  if (recognition) { recognition.stop(); recognition = null; }
+  resetMicUI();
+  setStatus('sttStatus', '✓ Recording stopped.', 'success');
+}
+
+function resetMicUI() {
+  isRecording = false;
+  document.getElementById('micBtn').classList.remove('recording');
+  document.getElementById('micIcon').className = 'ti ti-microphone';
+  document.getElementById('micLabel').textContent = 'Tap to start recording';
+  document.getElementById('micLabel').className = 'mic-label';
+  document.getElementById('waveBars').classList.remove('active');
+}
+
+function toggleSpeak() {
+  if (speaking) { stopSpeak(); } else { startSpeak(); }
+}
+
+function startSpeak() {
+  const txt = document.getElementById('ttsInput').value.trim();
+  if (!txt) { setStatus('ttsStatus', 'Please enter some text first.', 'error'); return; }
+  if (!window.speechSynthesis) { setStatus('ttsStatus', 'Text-to-speech not supported.', 'error'); return; }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(txt);
+  utter.lang = currentLang;
+  utter.rate = parseFloat(document.getElementById('speedSlider').value);
+
+  const voices = window.speechSynthesis.getVoices();
+  const match = voices.find(v => v.lang.startsWith(currentLang.substring(0,2)));
+  if (match) utter.voice = match;
+
+  utter.onstart = () => {
+    speaking = true;
+    document.getElementById('playBtn').classList.add('speaking');
+    document.getElementById('playIcon').className = 'ti ti-player-stop';
+    setStatus('ttsStatus', 'Speaking…', 'info');
+  };
+  utter.onend = () => { speaking = false; resetPlayUI(); setStatus('ttsStatus', '✓ Done speaking.', 'success'); };
+  utter.onerror = () => { speaking = false; resetPlayUI(); setStatus('ttsStatus', 'Speech error. Try again.', 'error'); };
+  window.speechSynthesis.speak(utter);
+}
+
+function stopSpeak() {
+  window.speechSynthesis.cancel();
+  speaking = false;
+  resetPlayUI();
+  setStatus('ttsStatus', 'Stopped.', 'info');
+}
+
+function resetPlayUI() {
+  document.getElementById('playBtn').classList.remove('speaking');
+  document.getElementById('playIcon').className = 'ti ti-player-play';
+}
+</script>
